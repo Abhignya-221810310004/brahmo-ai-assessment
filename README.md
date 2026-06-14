@@ -1,70 +1,230 @@
-# Getting Started with Create React App
+# Brahmo AI Clinical Knowledge Extraction Pipeline
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+## Overview
 
-## Available Scripts
+This project implements a clinical knowledge extraction pipeline designed to process doctor voice-note transcripts and convert them into structured clinical knowledge.
 
-In the project directory, you can run:
+The system focuses on four key healthcare challenges:
 
-### `npm start`
+* Drug name transcription errors
+* Multilingual clinical instructions
+* Dosage extraction
+* Patient Health Information (PHI) protection
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+The output is transformed into structured knowledge nodes that can be consumed by downstream healthcare AI systems.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+---
 
-### `npm test`
+## Features
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+### 1. Drug Normalization
 
-### `npm run build`
+Corrects common speech-to-text transcription mistakes and brand names.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+Examples:
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+| Input       | Output      |
+| ----------- | ----------- |
+| parasitamol | Paracetamol |
+| I be proven | Ibuprofen   |
+| trauma doll | Tramadol    |
+| Glycomet    | Metformin   |
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+---
 
-### `npm run eject`
+### 2. Multilingual Negation Detection
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+Detects safety-critical negations across multiple Indian languages.
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+Supported Languages:
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+* Telugu
+* Hindi
+* Tamil
+* Kannada
+* Malayalam
+* Marathi
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+Examples:
 
-## Learn More
+| Phrase          | Meaning       |
+| --------------- | ------------- |
+| ivvakudadu      | must not give |
+| ivvakandi       | do not give   |
+| mat do          | don't give    |
+| kudukka kudadhu | must not give |
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+---
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+### 3. Dosage Extraction
 
-### Code Splitting
+Extracts:
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+* mg
+* mcg
+* ml
+* units
+* OD
+* BD
+* TDS
+* QDS
+* SOS
+* STAT
 
-### Analyzing the Bundle Size
+Example:
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+Input:
 
-### Making a Progressive Web App
+Paracetamol 650 mg BD
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+Output:
 
-### Advanced Configuration
+650 mg
+BD (twice daily)
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+---
 
-### Deployment
+### 4. PHI Protection
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+Automatically removes:
 
-### `npm run build` fails to minify
+* Phone numbers
+* Aadhaar numbers
+* PAN numbers
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Examples:
+
+9876543210 → [PHONE]
+
+---
+
+### 5. Knowledge Node Generation
+
+Converts extracted information into structured nodes.
+
+Node Types:
+
+* CONSTRAINT
+* DECISION
+* FACT
+* ANTI_PATTERN
+
+Example:
+
+```json
+[
+  {
+    "type": "CONSTRAINT",
+    "content": "must not give (Telugu)"
+  },
+  {
+    "type": "FACT",
+    "content": "Paracetamol corrected from parasitamol"
+  }
+]
+```
+
+---
+
+## Architecture
+
+Doctor Voice Note
+↓
+Drug Normalization
+↓
+Negation Detection
+↓
+Dosage Extraction
+↓
+PHI Removal
+↓
+Knowledge Node Generation
+↓
+Structured Output
+
+---
+
+## Technology Stack
+
+Frontend
+
+* React
+* JavaScript
+* Tailwind CSS
+
+Backend
+
+* FastAPI
+* Python
+
+Processing Layer
+
+* Regex-based extraction
+* Dictionary-based normalization
+* Rule-based clinical knowledge extraction
+
+---
+
+## Setup Instructions
+
+### Backend
+
+Install dependencies:
+
+```bash
+pip install fastapi uvicorn python-dotenv anthropic
+```
+
+Run server:
+
+```bash
+uvicorn main:app --reload --port 8000
+```
+
+### Frontend
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Run frontend:
+
+```bash
+npm start
+```
+
+---
+
+## Cost Analysis
+
+| Component            | Cost             |
+| -------------------- | ---------------- |
+| Drug Normalization   | $0               |
+| Negation Detection   | $0               |
+| Dosage Extraction    | $0               |
+| PHI Removal          | $0               |
+| Knowledge Extraction | $0               |
+| Total Runtime Cost   | Approximately $0 |
+
+The solution uses deterministic processing and can operate without paid LLM inference.
+
+---
+
+## Future Improvements
+
+* Clinical ontology integration
+* Knowledge graph construction
+* Semantic node extraction
+* Retrieval Augmented Generation (RAG)
+* Hospital-specific context injection
+* FHIR-compatible outputs
+
+---
+
+## Author
+
+Abhignya Ayyagari
+
+Lead Full-Stack Developer Assessment Submission
